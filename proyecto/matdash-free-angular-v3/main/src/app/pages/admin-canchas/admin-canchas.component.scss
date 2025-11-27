@@ -1,0 +1,142 @@
+.admin-canchas {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header-card {
+  margin-bottom: 24px;
+  
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+    
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    p {
+      margin: 8px 0 0 0;
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+  }
+  
+  .filters {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    
+    .search-field {
+      flex: 1;
+      min-width: 250px;
+    }
+  }
+}
+
+.table-card {
+  .table-wrapper {
+    overflow-x: auto;
+  }
+  
+  table {
+    width: 100%;
+    
+    th {
+      font-weight: 600;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .cell-main {
+      font-weight: 500;
+      color: #333;
+      font-size: 14px;
+    }
+    
+    .cell-secondary {
+      color: #999;
+      font-size: 12px;
+      display: block;
+      margin-top: 4px;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    mat-chip {
+      &.chip-success {
+        background: #e8f8f0;
+        color: #0d7644;
+      }
+      
+      &.chip-danger {
+        background: #fde8e8;
+        color: #c0392b;
+      }
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      
+      mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        color: #ccc;
+        margin-bottom: 16px;
+      }
+      
+      p {
+        color: #999;
+        font-size: 16px;
+        margin: 0;
+      }
+    }
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  
+  p {
+    margin-top: 24px;
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-canchas {
+    padding: 16px;
+  }
+  
+  .header-content {
+    flex-direction: column;
+    
+    .header-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+}
+

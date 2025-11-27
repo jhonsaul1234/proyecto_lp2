@@ -1,0 +1,183 @@
+<div class="admin-dashboard">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h1>Panel de Control</h1>
+      <p class="subtitle">Bienvenido al sistema de gestión de Volleyball Courts</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="loadDashboardData()" [disabled]="isLoading">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Cargando datos del dashboard...</p>
+  </div>
+
+  <!-- Estadísticas -->
+  <div *ngIf="!isLoading" class="stats-grid">
+    <mat-card class="stat-card reservas">
+      <div class="stat-icon">
+        <mat-icon>calendar_today</mat-icon>
+      </div>
+      <div class="stat-content">
+        <h3>Reservas</h3>
+        <p class="stat-number">{{ totalReservas }}</p>
+        <div class="stat-details">
+          <span class="badge">{{ reservasHoy }} hoy</span>
+          <span class="badge warning">{{ reservasPendientes }} pendientes</span>
+        </div>
+      </div>
+      <a mat-button color="primary" [routerLink]="['/admin/reservas']" class="stat-action">
+        Ver todas
+      </a>
+    </mat-card>
+
+    <mat-card class="stat-card eventos">
+      <div class="stat-icon">
+        <mat-icon>event</mat-icon>
+      </div>
+      <div class="stat-content">
+        <h3>Eventos</h3>
+        <p class="stat-number">{{ totalEventos }}</p>
+        <div class="stat-details">
+          <span class="badge success">{{ eventosActivos }} activos</span>
+        </div>
+      </div>
+      <a mat-button color="primary" [routerLink]="['/admin/eventos']" class="stat-action">
+        Gestionar
+      </a>
+    </mat-card>
+
+    <mat-card class="stat-card canchas">
+      <div class="stat-icon">
+        <mat-icon>sports_volleyball</mat-icon>
+      </div>
+      <div class="stat-content">
+        <h3>Canchas</h3>
+        <p class="stat-number">{{ totalCanchas }}</p>
+        <div class="stat-details">
+          <span class="badge success">{{ canchasDisponibles }} disponibles</span>
+        </div>
+      </div>
+      <a mat-button color="primary" [routerLink]="['/admin/canchas']" class="stat-action">
+        Ver canchas
+      </a>
+    </mat-card>
+
+    <mat-card class="stat-card ingresos highlight">
+      <div class="stat-icon">
+        <mat-icon>attach_money</mat-icon>
+      </div>
+      <div class="stat-content">
+        <h3>Ingresos</h3>
+        <p class="stat-number">{{ formatearMoneda(ingresosMes) }}</p>
+        <div class="stat-details">
+          <span class="badge">{{ formatearMoneda(ingresosHoy) }} hoy</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Contenido Principal -->
+  <div *ngIf="!isLoading" class="content-grid">
+    <!-- Reservas Recientes -->
+    <mat-card class="content-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>schedule</mat-icon>
+          Reservas Recientes
+        </mat-card-title>
+        <a mat-button [routerLink]="['/admin/reservas']">Ver todas</a>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="reservasRecientes.length === 0" class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <p>No hay reservas recientes</p>
+        </div>
+        <table *ngIf="reservasRecientes.length > 0" mat-table [dataSource]="reservasRecientes" class="recent-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>#</th>
+            <td mat-cell *matCellDef="let reserva">{{ reserva.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="cancha">
+            <th mat-header-cell *matHeaderCellDef>Cancha</th>
+            <td mat-cell *matCellDef="let reserva">{{ reserva.nombreCancha || 'N/A' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="usuario">
+            <th mat-header-cell *matHeaderCellDef>Cliente</th>
+            <td mat-cell *matCellDef="let reserva">{{ reserva.nombreUsuario || 'N/A' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef>Fecha</th>
+            <td mat-cell *matCellDef="let reserva">{{ formatearFecha(reserva.fecha || '') }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let reserva">
+              <span class="estado-badge" [ngClass]="getEstadoClass(reserva.estado || '')">
+                {{ reserva.estado }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="accion">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let reserva">
+              <button mat-icon-button [routerLink]="['/admin/reservas']" matTooltip="Ver detalles">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Próximos Eventos -->
+    <mat-card class="content-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>event_available</mat-icon>
+          Próximos Eventos
+        </mat-card-title>
+        <a mat-button [routerLink]="['/admin/eventos']">Ver todos</a>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="eventosProximos.length === 0" class="empty-state">
+          <mat-icon>event_busy</mat-icon>
+          <p>No hay eventos próximos</p>
+        </div>
+        <div *ngIf="eventosProximos.length > 0" class="eventos-list">
+          <div *ngFor="let evento of eventosProximos" class="evento-item">
+            <div class="evento-fecha">
+              <span class="dia">{{ formatearFecha(evento.fecha || '').split(' ')[0] }}</span>
+              <span class="mes">{{ formatearFecha(evento.fecha || '').split(' ')[1] }}</span>
+            </div>
+            <div class="evento-info">
+              <h4>{{ evento.titulo }}</h4>
+              <p *ngIf="evento.ubicacion">
+                <mat-icon>location_on</mat-icon>
+                {{ evento.ubicacion }}
+              </p>
+              <p *ngIf="evento.horaInicio">
+                <mat-icon>schedule</mat-icon>
+                {{ evento.horaInicio }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+

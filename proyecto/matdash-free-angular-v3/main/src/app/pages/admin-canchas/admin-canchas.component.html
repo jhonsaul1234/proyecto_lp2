@@ -1,0 +1,126 @@
+<section class="admin-canchas">
+  <mat-card class="header-card">
+    <div class="header-content">
+      <div>
+        <h1>Gestión de Canchas</h1>
+        <p>Administra las canchas disponibles para reservas.</p>
+      </div>
+      <div class="header-actions">
+        <button mat-stroked-button color="primary" (click)="loadCanchas()" [disabled]="isLoading">
+          <mat-icon>refresh</mat-icon>
+          Actualizar
+        </button>
+        <button mat-raised-button color="primary" (click)="crearCancha()" [disabled]="isLoading">
+          <mat-icon>add</mat-icon>
+          Nueva Cancha
+        </button>
+      </div>
+    </div>
+    <div class="filters">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Buscar por nombre, tipo o ubicación</mat-label>
+        <input matInput [formControl]="textoBusqueda" placeholder="Ej: Playa, Fútbol...">
+        <mat-icon matPrefix>search</mat-icon>
+        <button mat-icon-button matSuffix *ngIf="textoBusqueda.value" (click)="textoBusqueda.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+  </mat-card>
+
+  <mat-card class="table-card">
+    <div class="table-wrapper" *ngIf="!isLoading; else loadingState">
+      <table mat-table [dataSource]="dataSource" class="mat-elevation-z1">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>#</th>
+          <td mat-cell *matCellDef="let cancha"> {{ cancha.id }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let cancha">
+            <div class="cell-main">{{ cancha.nombre || 'Sin nombre' }}</div>
+            <small class="cell-secondary" *ngIf="cancha.descripcion">{{ cancha.descripcion | slice:0:50 }}{{ cancha.descripcion && cancha.descripcion.length > 50 ? '...' : '' }}</small>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let cancha">
+            {{ cancha.tipo || 'N/A' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="ubicacion">
+          <th mat-header-cell *matHeaderCellDef>Ubicación</th>
+          <td mat-cell *matCellDef="let cancha">
+            {{ cancha.ubicacion || 'Sin ubicación' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="precioPorHora">
+          <th mat-header-cell *matHeaderCellDef>Precio/Hora</th>
+          <td mat-cell *matCellDef="let cancha">
+            S/{{ cancha.precioPorHora | number : '1.2-2' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="capacidadJugadores">
+          <th mat-header-cell *matHeaderCellDef>Capacidad</th>
+          <td mat-cell *matCellDef="let cancha">
+            {{ cancha.capacidadJugadores || 'N/A' }} jugadores
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="disponible">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let cancha">
+            <mat-chip [ngClass]="cancha.disponible ? 'chip-success' : 'chip-danger'">
+              {{ cancha.disponible ? 'Disponible' : 'No disponible' }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let cancha">
+            <div class="actions">
+              <button
+                mat-icon-button
+                color="primary"
+                matTooltip="Editar cancha"
+                (click)="editarCancha(cancha)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                matTooltip="Eliminar cancha"
+                (click)="eliminarCancha(cancha)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        <tr class="empty-state" *ngIf="dataSource.data.length === 0">
+          <td colspan="8">
+            <mat-icon>sports_volleyball</mat-icon>
+            <p>No hay canchas que coincidan con tu búsqueda.</p>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </mat-card>
+
+  <ng-template #loadingState>
+    <div class="loading-container">
+      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+      <p>Cargando canchas...</p>
+    </div>
+  </ng-template>
+</section>
+

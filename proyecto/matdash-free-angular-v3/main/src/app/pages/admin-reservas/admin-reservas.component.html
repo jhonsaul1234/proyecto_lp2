@@ -1,0 +1,135 @@
+<section class="admin-reservas">
+  <mat-card class="header-card">
+    <div class="header-content">
+      <div>
+        <h1>Panel de reservas</h1>
+        <p>Gestiona las reservas realizadas desde la web pública.</p>
+      </div>
+      <button mat-stroked-button color="primary" (click)="loadReservas()" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+    <div class="filters">
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select [formControl]="estadoFiltro">
+          <mat-option value="TODOS">Todos</mat-option>
+          <mat-option *ngFor="let estado of estadosDisponibles" [value]="estado.value">
+            {{ estado.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Buscar por #, cancha o usuario</mat-label>
+        <input matInput [formControl]="textoBusqueda" placeholder="Ej: Playa, Juan...">
+        <button mat-icon-button matSuffix *ngIf="textoBusqueda.value" (click)="textoBusqueda.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+  </mat-card>
+
+  <mat-card class="table-card">
+    <div class="table-wrapper" *ngIf="!isLoading; else loadingState">
+      <table mat-table [dataSource]="dataSource" class="mat-elevation-z1">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>#</th>
+          <td mat-cell *matCellDef="let reserva"> {{ reserva.id }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cancha">
+          <th mat-header-cell *matHeaderCellDef>Cancha</th>
+          <td mat-cell *matCellDef="let reserva">
+            <div class="cell-main">{{ reserva.nombreCancha || 'Sin nombre' }}</div>
+            <small class="cell-secondary">{{ reserva.tipoCancha }} · {{ reserva.ubicacionCancha }}</small>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="usuario">
+          <th mat-header-cell *matHeaderCellDef>Cliente</th>
+          <td mat-cell *matCellDef="let reserva">
+            <div class="cell-main">{{ reserva.nombreUsuario || 'Sin nombre' }}</div>
+            <small class="cell-secondary">{{ reserva.emailUsuario }}</small>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let reserva">
+            {{ reserva.fecha | date:'mediumDate' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="horario">
+          <th mat-header-cell *matHeaderCellDef>Horario</th>
+          <td mat-cell *matCellDef="let reserva">
+            {{ reserva.horaInicio }} - {{ reserva.horaFin }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let reserva">
+            <mat-chip [ngClass]="getEstadoChipClass(reserva.estado)">
+              {{ reserva.estado }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="precio">
+          <th mat-header-cell *matHeaderCellDef>Importe</th>
+          <td mat-cell *matCellDef="let reserva">
+            S/{{ reserva.precioTotal | number : '1.2-2' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let reserva">
+            <div class="actions">
+              <button mat-icon-button color="primary" matTooltip="Ver detalle" disabled>
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="primary"
+                matTooltip="Confirmar reserva"
+                [disabled]="reserva.estado === 'CONFIRMADA' || reserva.estado === 'CANCELADA'"
+                (click)="confirmarReserva(reserva)">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                matTooltip="Cancelar reserva"
+                [disabled]="reserva.estado === 'CANCELADA'"
+                (click)="cancelarReserva(reserva)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        <tr class="empty-state" *ngIf="dataSource.data.length === 0">
+          <td colspan="8">
+            <mat-icon>inventory</mat-icon>
+            <p>No hay reservas que coincidan con tu búsqueda.</p>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </mat-card>
+
+  <ng-template #loadingState>
+    <div class="loading-container">
+      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+      <p>Cargando reservas...</p>
+    </div>
+  </ng-template>
+</section>
+

@@ -1,0 +1,63 @@
+<div class="blank-layout-container justify-content-center align-items-center bg-light">
+  <div class="position-relative row w-100 h-100 bg-gredient justify-content-center">
+    <div class="col-lg-4 d-flex align-items-center">
+      <mat-card class="cardWithShadow boxed-auth">
+        <mat-card-content class="p-32">
+          <div class="text-center m-b-16">
+            <a [routerLink]="['/']" class="text-decoration-none d-inline-flex align-items-center gap-2">
+              <img src="./assets/images/logos/logo.svg" class="align-middle" alt="logo" width="48" />
+              <span class="f-w-600 text-dark">Reserva de Canchas</span>
+            </a>
+          </div>
+          <h2 class="text-center m-b-8">Inicia sesión</h2>
+          <p class="text-center text-muted">Accede al panel administrativo para gestionar tu operación.</p>
+
+          <form class="m-t-30" [formGroup]="form">
+            <div *ngIf="errorMessage" class="alert alert-danger f-s-14 m-b-16">
+              {{ errorMessage }}
+            </div>
+
+            <mat-label class="f-s-14 f-w-600 m-b-12 d-block">Usuario</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input matInput formControlName="username" autocomplete="username"/>
+              <mat-error *ngIf="f.username?.hasError('required')">
+                Ingresa tu usuario.
+              </mat-error>
+              <mat-error *ngIf="f.username?.hasError('minlength')">
+                El usuario debe tener al menos 3 caracteres.
+              </mat-error>
+            </mat-form-field>
+            <!-- password -->
+            <mat-label class="f-s-14 f-w-600 m-b-12 d-block">Contraseña</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" autocomplete="current-password"/>
+              <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()" [attr.aria-label]="hidePassword ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+                <mat-icon>{{ hidePassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              <mat-error *ngIf="f.password?.hasError('required')">
+                La contraseña es obligatoria.
+              </mat-error>
+            </mat-form-field>
+
+            <div class="d-flex align-items-center m-b-12">
+              <mat-checkbox color="primary" disabled>Recordar este dispositivo (próximamente)</mat-checkbox>
+              <a [routerLink]="['/']" class="text-primary f-w-600 text-decoration-none m-l-auto f-s-14">
+                ¿Olvidaste tu contraseña?
+              </a>
+            </div>
+            <button mat-flat-button color="primary" class="w-100 d-flex align-items-center justify-content-center gap-8"
+                    type="button" (click)="submit()" [disabled]="form.invalid || isSubmitting">
+              <mat-progress-spinner *ngIf="isSubmitting" [diameter]="20" mode="indeterminate"></mat-progress-spinner>
+              <span>{{ isSubmitting ? 'Ingresando...' : 'Ingresar' }}</span>
+            </button>
+            <!-- input -->
+          </form>
+          <span class="d-block f-w-500 text-center m-t-24">¿Aún no tienes una cuenta?
+            <a [routerLink]="['/authentication/register']" class="text-decoration-none text-primary f-w-500 f-s-14">
+              Contáctanos para activarla</a>
+          </span>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,114 @@
+.app-header {
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  
+  .header-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: #1976d2;
+      color: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+  
+  .nav-menu {
+    display: flex;
+    gap: 2rem;
+    
+    .nav-link {
+      text-decoration: none;
+      color: #666;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        color: #1976d2;
+        background: #f5f5f5;
+      }
+      
+      &.active {
+        color: #1976d2;
+        background: #e3f2fd;
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+
+    .login-button,
+    .logout-button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.4rem 1.4rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .login-button {
+      background: #1976d2;
+      color: #fff;
+
+      &:hover {
+        background: #155a9c;
+      }
+    }
+
+    .logout-button {
+      background: transparent;
+      color: #666;
+      border: 1px solid #e5e7eb;
+
+      &:hover {
+        color: #d32f2f;
+        border-color: #d32f2f;
+      }
+    }
+  }
+}
+
+.app-main {
+  min-height: calc(100vh - 80px);
+}
+
+
+
+

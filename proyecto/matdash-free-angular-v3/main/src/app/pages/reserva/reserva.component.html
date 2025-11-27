@@ -1,0 +1,435 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h1 class="hero-title">Reserva tu cancha</h1>
+    <p class="hero-subtitle">
+      Selecciona una fecha y horario para disfrutar del mejor voleibol
+    </p>
+  </div>
+</section>
+
+<!-- Progress Steps -->
+<section class="progress-section" *ngIf="pasoActual < 5">
+  <div class="container">
+    <div class="progress-steps">
+      <div class="step" [class.active]="pasoActual >= 1" [class.completed]="pasoActual > 1">
+        <div class="step-number">1</div>
+        <div class="step-label">Cancha</div>
+      </div>
+      <div class="step" [class.active]="pasoActual >= 2" [class.completed]="pasoActual > 2">
+        <div class="step-number">2</div>
+        <div class="step-label">Fecha</div>
+      </div>
+      <div class="step" [class.active]="pasoActual >= 3" [class.completed]="pasoActual > 3">
+        <div class="step-number">3</div>
+        <div class="step-label">Horario</div>
+      </div>
+      <div class="step" [class.active]="pasoActual >= 4" [class.completed]="pasoActual > 4">
+        <div class="step-number">4</div>
+        <div class="step-label">Pago</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<section class="reserva-content">
+  <div class="container">
+    
+    <!-- Paso 1: Selección de Cancha -->
+    <mat-card *ngIf="pasoActual === 1" class="step-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon class="step-icon">location_on</mat-icon>
+          Selecciona tu cancha
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="canchas-list">
+          <div *ngFor="let cancha of canchas" 
+               class="cancha-option" 
+               (click)="seleccionarCancha(cancha)"
+               [class.selected]="canchaSeleccionada?.id === cancha.id">
+            <div class="cancha-info">
+              <h3>{{ cancha.nombre }}</h3>
+              <p>{{ cancha.ubicacion }}</p>
+            </div>
+            <div class="cancha-price">
+              <span class="price-label">Precio:</span>
+              <span class="price-value">S/{{ cancha.precioPorHora || 0 }}.00 por hora</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Paso 2: Selección de Fecha -->
+    <mat-card *ngIf="pasoActual === 2" class="step-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon class="step-icon">calendar_today</mat-icon>
+          Selecciona una fecha
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <button mat-icon-button (click)="mesAnterior()">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <h3>{{ mesActual }}</h3>
+            <button mat-icon-button (click)="mesSiguiente()">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+          <div class="calendar-grid">
+            <div class="day-header" *ngFor="let dia of diasSemana">{{ dia }}</div>
+            <div *ngFor="let fecha of obtenerDiasDelMes()" 
+                 class="calendar-day"
+                 [class.selected]="esFechaSeleccionada(fecha)"
+                 [class.disabled]="esFechaPasada(fecha) || esOtroMes(fecha)"
+                 [class.other-month]="esOtroMes(fecha)"
+                 (click)="!esFechaPasada(fecha) && !esOtroMes(fecha) && seleccionarFecha(fecha)">
+              {{ fecha.getDate() }}
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Paso 3: Selección de Horario -->
+    <mat-card *ngIf="pasoActual === 3" class="step-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon class="step-icon">schedule</mat-icon>
+          Horarios disponibles
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="horariosDisponibles.length === 0" class="no-horarios">
+          <mat-icon>schedule</mat-icon>
+          <p>No hay horarios disponibles para esta fecha.</p>
+        </div>
+        <div *ngIf="horariosDisponibles.length > 0" class="horarios-grid">
+          <button *ngFor="let horario of horariosDisponibles"
+                  mat-stroked-button
+                  class="horario-button"
+                  [class.selected]="horarioSeleccionado === horario"
+                  [class.reserved]="estaReservado(horario)"
+                  [disabled]="estaReservado(horario)"
+                  (click)="seleccionarHorario(horario)">
+            <mat-icon *ngIf="horarioSeleccionado === horario">check</mat-icon>
+            <mat-icon *ngIf="estaReservado(horario) && horarioSeleccionado !== horario">lock</mat-icon>
+            <span>{{ horario }}</span>
+            <span *ngIf="estaReservado(horario)" class="reserved-label">Reservado</span>
+          </button>
+        </div>
+        <div *ngIf="horariosReservados.length > 0" class="info-reservados">
+          <mat-icon>info</mat-icon>
+          <span>{{ horariosReservados.length }} horario(s) ya reservado(s) para esta fecha</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Paso 4: Información de Contacto y Pago -->
+    <div *ngIf="pasoActual === 4" class="step-4-container">
+      <!-- Información de Contacto -->
+      <mat-card class="step-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon class="step-icon">person</mat-icon>
+            Información de contacto
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="contactoForm" class="contact-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre completo *</mat-label>
+              <input matInput formControlName="nombreCompleto" placeholder="Juan Pérez">
+              <mat-error *ngIf="contactoForm.get('nombreCompleto')?.hasError('required')">
+                El nombre es requerido
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email *</mat-label>
+              <input matInput type="email" formControlName="email" placeholder="tu@email.com">
+              <mat-error *ngIf="contactoForm.get('email')?.hasError('required')">
+                El email es requerido
+              </mat-error>
+              <mat-error *ngIf="contactoForm.get('email')?.hasError('email')">
+                Email inválido
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Teléfono *</mat-label>
+              <input matInput formControlName="telefono" placeholder="+51 999 999 999">
+              <mat-error *ngIf="contactoForm.get('telefono')?.hasError('required')">
+                El teléfono es requerido
+              </mat-error>
+            </mat-form-field>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Resumen de Reserva -->
+      <mat-card class="summary-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon class="check-icon">check_circle</mat-icon>
+            Resumen de tu reserva
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="summary-item">
+            <span class="summary-label">Cancha:</span>
+            <span class="summary-value">{{ canchaSeleccionada?.nombre }}</span>
+          </div>
+          <div class="summary-item" *ngIf="fechaSeleccionada">
+            <span class="summary-label">Fecha:</span>
+            <span class="summary-value">{{ formatearFecha(fechaSeleccionada) }}</span>
+          </div>
+          <div class="summary-item" *ngIf="horarioSeleccionado">
+            <span class="summary-label">Horario:</span>
+            <span class="summary-value">{{ horarioSeleccionado }}</span>
+          </div>
+          <div class="summary-total">
+            <span class="total-label">Total a pagar:</span>
+            <span class="total-value">S/{{ precioTotal.toFixed(2) }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Método de Pago -->
+      <mat-card class="step-card payment-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon class="step-icon">payment</mat-icon>
+            Método de pago
+          </mat-card-title>
+          <mat-card-subtitle>Selecciona tu método de pago preferido</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="payment-methods">
+            <button mat-stroked-button 
+                    class="payment-method"
+                    [class.selected]="metodoPagoSeleccionado === 'EFECTIVO'"
+                    (click)="seleccionarMetodoPago('EFECTIVO')">
+              <div class="payment-icon efectivo">E</div>
+              <span>Efectivo</span>
+            </button>
+            
+            <button mat-stroked-button 
+                    class="payment-method"
+                    [class.selected]="metodoPagoSeleccionado === 'TARJETA_CREDITO' || metodoPagoSeleccionado === 'TARJETA_DEBITO'"
+                    (click)="seleccionarMetodoPago('TARJETA_DEBITO')">
+              <div class="payment-icon tarjeta">💳</div>
+              <span>Tarjeta de Crédito/Débito</span>
+            </button>
+            
+            <button mat-stroked-button 
+                    class="payment-method"
+                    [class.selected]="metodoPagoSeleccionado === 'YAPE'"
+                    (click)="seleccionarMetodoPago('YAPE')">
+              <div class="payment-icon yape">Y</div>
+              <span>Yape</span>
+            </button>
+            
+            <button mat-stroked-button 
+                    class="payment-method"
+                    [class.selected]="metodoPagoSeleccionado === 'TRANSFERENCIA_BANCARIA'"
+                    (click)="seleccionarMetodoPago('TRANSFERENCIA_BANCARIA')">
+              <div class="payment-icon transferencia">T</div>
+              <span>Transferencia Bancaria</span>
+            </button>
+          </div>
+          
+          <!-- Formulario de Tarjeta -->
+          <div *ngIf="metodoPagoSeleccionado === 'TARJETA_CREDITO' || metodoPagoSeleccionado === 'TARJETA_DEBITO'" 
+               class="payment-form">
+            <h4>Datos de la tarjeta</h4>
+            <form [formGroup]="tarjetaForm">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Número de tarjeta</mat-label>
+                <input matInput 
+                       formControlName="numeroTarjeta" 
+                       placeholder="1234 5678 9012 3456"
+                       (input)="formatearNumeroTarjeta($event)"
+                       maxlength="19">
+                <mat-error *ngIf="tarjetaForm.get('numeroTarjeta')?.hasError('required')">
+                  El número de tarjeta es requerido
+                </mat-error>
+                <mat-error *ngIf="tarjetaForm.get('numeroTarjeta')?.hasError('pattern')">
+                  Ingresa 16 dígitos válidos
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Nombre del titular</mat-label>
+                <input matInput formControlName="nombreTitular" placeholder="JUAN PEREZ">
+                <mat-error *ngIf="tarjetaForm.get('nombreTitular')?.hasError('required')">
+                  El nombre del titular es requerido
+                </mat-error>
+              </mat-form-field>
+              
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Fecha de vencimiento</mat-label>
+                  <input matInput 
+                         formControlName="fechaVencimiento" 
+                         placeholder="MM/AA"
+                         (input)="formatearFechaVencimiento($event)"
+                         maxlength="5">
+                  <mat-error *ngIf="tarjetaForm.get('fechaVencimiento')?.hasError('required')">
+                    La fecha es requerida
+                  </mat-error>
+                  <mat-error *ngIf="tarjetaForm.get('fechaVencimiento')?.hasError('pattern')">
+                    Formato: MM/AA
+                  </mat-error>
+                </mat-form-field>
+                
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>CVV</mat-label>
+                  <input matInput 
+                         type="password"
+                         formControlName="cvv" 
+                         placeholder="123"
+                         maxlength="4">
+                  <mat-error *ngIf="tarjetaForm.get('cvv')?.hasError('required')">
+                    El CVV es requerido
+                  </mat-error>
+                  <mat-error *ngIf="tarjetaForm.get('cvv')?.hasError('pattern')">
+                    Ingresa 3 o 4 dígitos
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </form>
+          </div>
+          
+          <!-- Formulario de Yape -->
+          <div *ngIf="metodoPagoSeleccionado === 'YAPE'" class="payment-form">
+            <h4>Pago con Yape</h4>
+            <form [formGroup]="yapeForm">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Número de teléfono</mat-label>
+                <input matInput 
+                       formControlName="numeroTelefono" 
+                       placeholder="987654321"
+                       maxlength="9">
+                <mat-hint>Ingresa tu número de Yape (9 dígitos)</mat-hint>
+                <mat-error *ngIf="yapeForm.get('numeroTelefono')?.hasError('required')">
+                  El número de teléfono es requerido
+                </mat-error>
+                <mat-error *ngIf="yapeForm.get('numeroTelefono')?.hasError('pattern')">
+                  Ingresa un número válido (9 dígitos, empezando con 9)
+                </mat-error>
+              </mat-form-field>
+              
+              <button mat-raised-button 
+                      color="primary" 
+                      type="button"
+                      (click)="enviarCodigoYape()"
+                      [disabled]="!yapeForm.get('numeroTelefono')?.valid || codigoYapeEnviado">
+                {{ codigoYapeEnviado ? 'Código enviado' : 'Enviar código de verificación' }}
+              </button>
+              
+              <div *ngIf="codigoYapeEnviado" class="codigo-section">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Código de verificación</mat-label>
+                  <input matInput 
+                         formControlName="codigoVerificacion" 
+                         placeholder="123456"
+                         maxlength="6">
+                  <mat-hint>Ingresa el código de 6 dígitos enviado a tu teléfono</mat-hint>
+                  <mat-error *ngIf="yapeForm.get('codigoVerificacion')?.hasError('required')">
+                    El código es requerido
+                  </mat-error>
+                  <mat-error *ngIf="yapeForm.get('codigoVerificacion')?.hasError('pattern')">
+                    Ingresa 6 dígitos
+                  </mat-error>
+                </mat-form-field>
+                
+                <button mat-raised-button 
+                        color="accent" 
+                        type="button"
+                        (click)="verificarCodigoYape()"
+                        [disabled]="!yapeForm.get('codigoVerificacion')?.valid || codigoYapeVerificado">
+                  {{ codigoYapeVerificado ? '✓ Código verificado' : 'Verificar código' }}
+                </button>
+                
+                <p class="codigo-hint">💡 Código de prueba: 123456</p>
+              </div>
+            </form>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Paso 5: Confirmación -->
+    <mat-card *ngIf="pasoActual === 5" class="confirmation-card">
+      <mat-card-content>
+        <div class="confirmation-content">
+          <div class="success-icon">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <h2>¡Reserva Confirmada!</h2>
+          <p>Tu pago ha sido procesado exitosamente</p>
+          
+          <div class="reservation-details">
+            <div class="detail-row">
+              <span class="detail-label">Número de reserva:</span>
+              <span class="detail-value reservation-number">{{ numeroReserva }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Cancha:</span>
+              <span class="detail-value">{{ canchaSeleccionada?.nombre }}</span>
+            </div>
+            <div class="detail-row" *ngIf="fechaSeleccionada">
+              <span class="detail-label">Fecha:</span>
+              <span class="detail-value">{{ formatearFecha(fechaSeleccionada) }}</span>
+            </div>
+            <div class="detail-row" *ngIf="horarioSeleccionado">
+              <span class="detail-label">Horario:</span>
+              <span class="detail-value">{{ horarioSeleccionado }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Método de pago:</span>
+              <span class="detail-value">{{ metodoPagoDisplay || metodoPagoSeleccionado }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Total pagado:</span>
+              <span class="detail-value price">S/{{ precioTotal.toFixed(2) }}</span>
+            </div>
+          </div>
+          
+          <p class="confirmation-email" *ngIf="contactoForm.get('email')?.value">
+            Se ha enviado un correo de confirmación a 
+            <strong>{{ contactoForm.get('email')?.value }}</strong> 
+            con los detalles de tu reserva.
+          </p>
+          
+          <div class="confirmation-actions">
+            <button mat-stroked-button (click)="router.navigate(['/'])">Cerrar</button>
+            <button mat-raised-button color="primary" (click)="nuevaReserva()">Nueva Reserva</button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Navigation Buttons -->
+    <div class="navigation-buttons" *ngIf="pasoActual < 5">
+      <button mat-stroked-button (click)="pasoAnterior()" [disabled]="pasoActual === 1">
+        Cancelar
+      </button>
+      <button mat-raised-button 
+              color="primary" 
+              (click)="pasoActual === 4 ? confirmarPago() : siguientePaso()"
+              [disabled]="(pasoActual === 4 && (!contactoForm.valid || !puedeConfirmarPago())) || !metodoPagoSeleccionado">
+        {{ pasoActual === 4 ? 'Confirmar pago' : 'Siguiente' }}
+      </button>
+    </div>
+
+  </div>
+</section>
+

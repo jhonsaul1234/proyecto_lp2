@@ -1,0 +1,128 @@
+<!-- Hero Banner -->
+<section class="hero-banner">
+  <div class="hero-content">
+    <h1 class="hero-title">Volleyball Courts</h1>
+    <p class="hero-subtitle">
+      Descubre nuestras canchas premium y encuentra el lugar perfecto para tu próximo partido
+    </p>
+  </div>
+</section>
+
+<!-- Filtros Section -->
+<section class="filters-section">
+  <div class="container">
+    <div class="search-container">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Buscar canchas</mat-label>
+        <input matInput [formControl]="busquedaTexto" placeholder="Buscar por nombre, ubicación, tipo...">
+        <mat-icon matPrefix>search</mat-icon>
+        <button mat-icon-button matSuffix *ngIf="busquedaTexto.value" (click)="busquedaTexto.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+    
+    <div class="filters-container">
+      <span class="filter-label">Filtrar por:</span>
+      
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Ubicación</mat-label>
+        <mat-select [formControl]="filtroUbicacion">
+          <mat-option *ngFor="let ubicacion of ubicaciones" [value]="ubicacion">
+            {{ ubicacion }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Precio</mat-label>
+        <mat-select [formControl]="filtroPrecio">
+          <mat-option *ngFor="let precio of precios" [value]="precio">
+            {{ precio }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Disponibilidad</mat-label>
+        <mat-select [formControl]="filtroDisponibilidad">
+          <mat-option *ngFor="let disp of disponibilidades" [value]="disp">
+            {{ disp }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+</section>
+
+<!-- Canchas Grid -->
+<section class="canchas-section">
+  <div class="container">
+    <p class="results-count">Mostrando {{ canchasFiltradas.length }} canchas</p>
+    
+    <div *ngIf="isLoading" class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Cargando canchas...</p>
+    </div>
+
+    <div class="canchas-grid" *ngIf="!isLoading">
+      <mat-card *ngFor="let cancha of canchasFiltradas" class="cancha-card">
+        <div class="card-image-container">
+          <img *ngIf="cancha.imagenUri" [src]="cancha.imagenUri" [alt]="cancha.nombre" class="card-image">
+          <div *ngIf="!cancha.imagenUri" class="card-image-placeholder">
+            <mat-icon>sports_soccer</mat-icon>
+          </div>
+          <span *ngIf="cancha.disponible" class="badge-disponible">Disponible</span>
+          <span *ngIf="!cancha.disponible" class="badge-no-disponible">No disponible</span>
+        </div>
+        
+        <mat-card-content>
+          <h3 class="cancha-title">{{ cancha.nombre }}</h3>
+          <p class="cancha-location">
+            <mat-icon>location_on</mat-icon>
+            {{ cancha.ubicacion || 'Sin ubicación' }}
+          </p>
+          <p class="cancha-description">
+            {{ cancha.descripcion || 'Cancha de voleibol de primera categoría' }}
+          </p>
+          
+          <div class="cancha-details">
+            <div class="detail-item" *ngIf="cancha.capacidadJugadores">
+              <mat-icon>people</mat-icon>
+              <span>{{ cancha.capacidadJugadores }} jugadores</span>
+            </div>
+            <div class="detail-item">
+              <mat-icon>schedule</mat-icon>
+              <span>8:00 AM - 8:00 PM</span>
+            </div>
+            <div class="detail-item price">
+              <mat-icon>attach_money</mat-icon>
+              <span>S/{{ cancha.precioPorHora || 0 }}/hora</span>
+            </div>
+          </div>
+        </mat-card-content>
+        
+        <mat-card-actions>
+          <button mat-raised-button color="primary" class="btn-reservar" 
+                  [disabled]="!cancha.disponible"
+                  [routerLink]="['/reserva']" 
+                  [queryParams]="{canchaId: cancha.id}">
+            Reservar
+          </button>
+          <button mat-button class="btn-detalles">
+            Ver detalles
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <div *ngIf="!isLoading && canchasFiltradas.length === 0" class="no-results">
+      <mat-icon>sports_soccer</mat-icon>
+      <p>No se encontraron canchas con los filtros seleccionados</p>
+    </div>
+  </div>
+</section>
+
+
+
+

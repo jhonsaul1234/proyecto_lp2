@@ -1,0 +1,40 @@
+<div class="app-topstrip bg-dark text-white p-y-16 p-x-24 w-100 d-flex align-items-center justify-content-between">
+    <div class="d-none d-sm-flex align-items-center justify-content-center gap-20">
+        <div class="d-flex align-items-center gap-8">
+            <div class="logo-icon-small bg-primary text-white rounded d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-weight: 700;">
+                V
+            </div>
+            <span class="f-s-18 f-w-600">Volleyball Courts</span>
+        </div>
+
+        <div class="linkbar d-none d-lg-flex align-items-center justify-content-center gap-16">
+            <!-- Canchas -->
+            <a mat-button class="link-hover p-x-0 text-white d-flex" routerLink="/admin/canchas" routerLinkActive="active">
+                <div class="d-flex align-items-center gap-8 f-s-16 f-w-400">
+                    <i class="iconify icon-20 d-flex" data-icon="solar:volleyball-linear"></i>
+                    Canchas
+                </div>
+            </a>
+
+            <!-- Reservas -->
+            <a mat-button class="link-hover p-x-0 text-white d-flex" routerLink="/admin/reservas">
+                <div class="d-flex align-items-center gap-8 f-s-16 f-w-400">
+                    <i class="iconify icon-20 d-flex" data-icon="solar:calendar-linear"></i>
+                    Reservas
+                </div>
+            </a>
+
+            <!-- Ayuda -->
+            <a mat-button class="link-hover p-x-0 text-white d-flex" routerLink="/admin/dashboard">
+                <div class="d-flex align-items-center gap-8 f-s-16 f-w-400">
+                    <i class="iconify icon-20 d-flex" data-icon="solar:question-circle-linear"></i>
+                    Ayuda
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="topstrip-right d-flex align-items-center justify-content-center gap-16">
+        <span class="f-s-14 text-white-50 d-none d-md-inline">Sistema de Gestión de Canchas</span>
+    </div>
+</div>

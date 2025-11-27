@@ -1,0 +1,72 @@
+.dialog-container {
+  min-width: 500px;
+  
+  h2 {
+    margin: 0;
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  
+  mat-dialog-content {
+    padding: 0 24px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  
+  .cancha-form {
+    padding: 8px 0;
+    
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 8px;
+      
+      .full-width {
+        width: 100%;
+      }
+      
+      .half-width {
+        flex: 1;
+      }
+      
+      mat-form-field {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+      
+      mat-checkbox {
+        margin: 8px 0;
+      }
+    }
+  }
+  
+  mat-dialog-actions {
+    padding: 16px 24px;
+    margin: 0;
+    border-top: 1px solid #e0e0e0;
+    
+    button {
+      margin-left: 8px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .dialog-container {
+    min-width: auto;
+    width: 90vw;
+    
+    .form-row {
+      flex-direction: column;
+      
+      .half-width {
+        width: 100%;
+      }
+    }
+  }
+}
+

@@ -1,0 +1,37 @@
+<header class="app-header">
+  <div class="header-container">
+    <div class="logo" routerLink="/inicio">
+      <div class="logo-icon">V</div>
+      <span class="logo-text">Volleyball Courts</span>
+    </div>
+    <nav class="nav-menu">
+      <a *ngFor="let item of menuItems" 
+         [routerLink]="item.route" 
+         routerLinkActive="active"
+         class="nav-link">
+        {{ item.label }}
+      </a>
+    </nav>
+    <div class="header-actions">
+      <a *ngIf="!isAuthenticated()"
+         class="login-button"
+         [routerLink]="['/authentication/side-login']">
+        Iniciar sesión
+      </a>
+      <button type="button"
+              class="logout-button"
+              *ngIf="isAuthenticated()"
+              (click)="logout()">
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+  <router-outlet></router-outlet>
+</main>
+
+
+
+

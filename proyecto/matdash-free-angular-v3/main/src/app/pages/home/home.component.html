@@ -1,0 +1,91 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h1 class="hero-title">Siente la arena bajo tus pies</h1>
+    <p class="hero-subtitle">
+      Disfruta de nuestras canchas de voleibol de primera categoría y<br>
+      experimenta la emoción del juego en un entorno incomparable.
+    </p>
+    <button mat-raised-button color="primary" class="hero-button" routerLink="/canchas">
+      Ver canchas
+    </button>
+  </div>
+</section>
+
+<!-- Próximos Eventos Section -->
+<section class="events-section">
+  <div class="container">
+    <h2 class="section-title">Próximos Eventos</h2>
+    <p class="section-description">
+      Únete a nosotros para emocionantes eventos y actividades en nuestras canchas de voleibol
+    </p>
+    
+    <div *ngIf="isLoading" class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Cargando eventos...</p>
+    </div>
+
+    <div *ngIf="!isLoading && eventos.length > 0" class="events-grid">
+      <mat-card *ngFor="let evento of eventos" class="event-card">
+        <div class="event-image-wrapper">
+          <img *ngIf="evento.imagenUri" 
+               [src]="evento.imagenUri" 
+               [alt]="evento.titulo" 
+               class="event-image"
+               onerror="this.src='https://via.placeholder.com/400x250?text=Evento'">
+          <div *ngIf="!evento.imagenUri" class="event-image-placeholder">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="event-badge" *ngIf="esEventoProximo(evento.fecha)">
+            <mat-icon>schedule</mat-icon>
+            Próximamente
+          </div>
+        </div>
+        <mat-card-content>
+          <h3 class="event-title">{{ evento.titulo }}</h3>
+          <div class="event-meta">
+            <p class="event-date">
+              <mat-icon>calendar_today</mat-icon>
+              <span>{{ formatearFecha(evento.fecha) }}</span>
+              <span *ngIf="evento.horaInicio" class="event-time"> - {{ evento.horaInicio }}</span>
+            </p>
+            <p *ngIf="evento.ubicacion" class="event-location">
+              <mat-icon>location_on</mat-icon>
+              {{ evento.ubicacion }}
+            </p>
+          </div>
+          <p class="event-description">{{ evento.descripcion }}</p>
+          <div class="event-actions">
+            <button mat-stroked-button color="primary" [routerLink]="['/reserva']">
+              <mat-icon>book_online</mat-icon>
+              Reservar Cancha
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div *ngIf="!isLoading && eventos.length === 0" class="no-events">
+      <mat-icon>event_busy</mat-icon>
+      <p>No hay eventos programados en este momento.</p>
+      <p class="subtext">Vuelve pronto para conocer nuestros próximos eventos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer CTA Section -->
+<section class="footer-cta">
+  <div class="container">
+    <h2 class="cta-title">¿Listo para jugar?</h2>
+    <p class="cta-description">
+      Reserva tu cancha ahora y comienza a disfrutar del mejor voleibol
+    </p>
+    <button mat-raised-button color="primary" class="cta-button" routerLink="/reserva">
+      Reservar Ahora
+    </button>
+  </div>
+</section>
+
+
+
+
